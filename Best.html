@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Debt Nation Help</title>
+  <link href="https://fonts.googleapis.com/css?family=Quicksand:300,400,500,700" rel="stylesheet">
+  <style>
+    /* Imported and adapted CSS from your file */
+    *{margin:0; padding:0; box-sizing: border-box;}
+    body{font-size:15px; color:#4a4a4a; font-family:'Quicksand', sans-serif; line-height:1.6;}
+    a{color:#00aeef; text-decoration:none;}
+    a:hover{color:#48a417; text-decoration:none;}
+    
+    .container {margin: 0 auto; max-width: 1170px; width: 90%;}
+    
+    /* Header */
+    header{background:#fff; border-bottom:1px solid #c3c3c3; padding: 20px 0;}
+    .logo{ margin:12px 0 0px; float:left}
+    .top_call {float: right; padding: 0 0 7px; text-align: right;}
+    .top_call h4 {font-size: 28px; font-weight:bold;}
+    .top_call h4 a{color:#00aeef}
+    .top_call span {padding-top:5px; display: block; font-size: 14px;}
+    
+    /* Buttons */
+    .button, .nextstep a {
+      border-radius: 50px;
+      height:54px;
+      padding: 0px 30px;
+      text-align:center;
+      display: inline-block;
+      color: #ffffff;
+      font-size:18px;
+      border:1px solid #48a417;
+      background:#48a417;
+      cursor:pointer;
+      transition: all .2s ease-in-out;
+      font-family: 'Quicksand', sans-serif;
+      font-weight:600;
+      line-height:54px;
+    }
+    .button:hover, .nextstep a:hover{background:#48a417; border: 1px solid #48a417;}
+    
+    /* Hero Section */
+    .main_banner {position: relative;}
+    .banner_content {
+      left: 0;
+      transform: translateY(-50%);
+      -webkit-transform: translateY(-50%);
+      -moz-transform: translateY(-50%);
+      position: absolute;
+      right: 0;
+      top: 50%;
+      z-index: 2;
+      color: #fff;
+      text-align: center;
+      width: 100%;
+      padding: 0 20px;
+    }
+    .banner_content h1 {
+      font-size: 42px;
+      font-weight:bold;
+      color:#fff;
+      padding-bottom:6px;
+    }
+    .banner_content h5 {
+      font-size: 35px;
+      font-weight:normal;
+    }
+    .banner_content ul {
+      margin:20px 0 30px;
+      text-align: left;
+      max-width: 500px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+    .banner_content ul li {
+      display: block;
+      font-size: 20px;
+      font-weight:500;
+      min-height: 36px;
+      line-height:36px;
+      padding: 6px 0 6px 55px;
+      position: relative;
+    }
+    .banner_content ul li span {
+      border: 2px solid #fff;
+      border-radius: 90px;
+      -webkit-border-radius: 90px;
+      -moz-border-radius: 90px;
+      display: block;
+      font-size: 25px;
+      font-weight: bold;
+      height: 36px;
+      line-height: 36px;
+      text-align: center;
+      width: 36px;
+      position:absolute;
+      left:0;
+      color:#00aeef;
+      background:#fff;
+    }
+    
+    /* Steps Section */
+    .step_section {
+      padding: 50px 0;
+      background: #f5f5f5;
+    }
+    .step_section h2 {
+      color: #09529a;
+      font-size: 42px;
+      text-align: center;
+      padding:0 0 40px;
+    }
+    .step_section h5 {
+      font-size: 28px;
+      font-weight: 500;
+      text-align: center;
+    }
+    
+    .step_bar {
+      margin: 30px auto 15px;
+      max-width: 650px;
+      text-align:center;
+    }
+    .step_bar ul {
+      font-size: 0;
+      display: flex;
+    }
+    .step_bar ul li {
+      display: inline-block;
+      height: 16px;
+      margin: 0 2px;
+      flex: 1;
+      background:#dcdcdc;
+      border-radius: 0;
+    }
+    .step_bar ul li:first-child {
+      border-top-left-radius: 30px;
+      border-bottom-left-radius: 30px;
+    }
+    .step_bar ul li:last-child {
+      border-top-right-radius: 30px;
+      border-bottom-right-radius: 30px;
+    }
+    .step_bar ul li.active {
+      background: #00aeef;
+    }
+    .step_bar ul li.complete {
+      background: #48a617;
+      cursor:pointer;
+    }
+    
+    .step_content {
+      padding: 20px 0 0;
+      display: none;
+    }
+    .step_content.active {
+      display: block;
+      animation: fades 1.5s;
+    }
+    @keyframes fades {
+      0% { opacity: 0; }
+      100% { opacity: 1; }
+    }
+    
+    .step_content h3 {
+      font-size: 30px;
+      text-align: center;
+      padding:0 60px 15px;
+      color: #003367;
+    }
+    
+    .step_content ul {
+      text-align: center;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin: 0 -1%;
+    }
+    .step_content ul li {
+      box-sizing: border-box;
+      font-size: 24px;
+      margin: 2% 1%;
+      width: 23%;
+      background:#09529a;
+      border-radius: 10px;
+      color:#00aeef;
+      display: inline-block;
+      font-weight: 600;
+      text-align: center;
+      vertical-align: top;
+      transition: all 0.3s ease;
+      border-radius: 10px;
+      box-shadow: 0px 0px 30px rgba(136, 136, 136, 0.3);
+    }
+    .step_content ul li:hover {
+      background: #48a417 !important;
+    }
+    .step_content ul li a {
+      color: #fff;
+      display: table-cell;
+      height: 110px;
+      padding: 20px 15px;
+      vertical-align: middle;
+      width: 1%;
+      box-sizing: unset !important;
+    }
+    
+    .show_price {
+      color: #00aeef;
+      font-size: 40px;
+      margin: 30px 0;
+      text-align: center;
+      font-weight:500;
+    }
+    
+    .nextstep {
+      padding: 0 0 20px;
+      text-align: center;
+    }
+    
+    /* Form Styles */
+    .step_forms_box, .inner_page .wpcf7-form {
+      padding: 41px;
+      border-radius: 10px;
+      -webkit-border-radius: 10px;
+      -moz-border-radius: 10px;
+      margin: 30px auto;
+      border: 1px solid #000;
+      max-width: 620px;
+      background: #fff;
+    }
+    
+    .form_filed .input_box input, .form_filed .input_box select {
+      background: #ffffff00;
+      font-size: 17px;
+      position: relative;
+      z-index: 999;
+      height: 50px;
+      padding: 0px 15px;
+      border: 1px solid #010101;
+      width: 100%;
+      box-sizing: border-box;
+      border-radius: .5rem;
+      margin-bottom: 15px;
+    }
+    
+    .button_box {
+      margin-top: 25px;
+      text-align: center;
+    }
+    
+    /* Footer */
+    footer {
+      background:#2b3133;
+      padding:50px 0;
+      font-size:14px;
+      color:#fff;
+    }
+    .footer_info p {
+      padding-top: 20px;
+    }
+    .footer_info .menu-item {
+      display: inline-block;
+      padding: 0 4px;
+      border-left: 1px solid #fff;
+      line-height: 13px;
+    }
+    .footer_info .menu-item:first-child {
+      border-left:none;
+    }
+    .footer_menu {
+      padding-top: 15px;
+    }
+    .footer_info a {
+      color: #fff;
+    }
+    .footer_info a:hover {
+      text-decoration:underline;
+    }
+    
+    /* Responsive Styles */
+    @media only screen and (max-width: 1024px) {
+      .step_content ul li {
+        width: 48%;
+      }
+      .banner_content h1 {
+        font-size: 30px;
+      }
+      .banner_content h5 {
+        font-size: 25px;
+      }
+    }
+    
+    @media only screen and (max-width: 768px) {
+      .top_call {
+        float: none;
+        text-align: center;
+        padding-bottom: 15px;
+      }
+      .logo {
+        float: none;
+        text-align: center;
+        margin: 0 auto 15px;
+        display: block;
+      }
+      .banner_content {
+        position: relative;
+        transform: none;
+        top: 0;
+        padding: 30px 20px;
+        background: rgba(0, 174, 239, 0.8);
+      }
+      .banner_content h1 {
+        font-size: 28px;
+      }
+      .banner_content h5 {
+        font-size: 22px;
+      }
+      .banner_content ul li {
+        font-size: 18px;
+        padding-left: 45px;
+      }
+      .step_content ul li {
+        width: 100%;
+        margin: 10px 0;
+      }
+      .step_section h2 {
+        font-size: 32px;
+      }
+      .step_forms_box, .inner_page .wpcf7-form {
+        padding: 20px;
+        margin: 15px;
+      }
+    }
+    
+    @media only screen and (max-width: 480px) {
+      .banner_content ul li {
+        font-size: 16px;
+        padding-left: 40px;
+      }
+      .banner_content ul li span {
+        width: 30px;
+        height: 30px;
+        line-height: 30px;
+        font-size: 18px;
+      }
+      .step_section h2 {
+        font-size: 26px;
+      }
+      .step_content h3 {
+        font-size: 22px;
+        padding: 0 15px 15px;
+      }
+      .button, .nextstep a {
+        height: 45px;
+        line-height: 45px;
+        font-size: 16px;
+        padding: 0 20px;
+      }
+    }
+    
+    /* Utility Classes */
+    .hidden {
+      display: none !important;
+    }
+    .text-center {
+      text-align: center;
+    }
+    .mt-4 {
+      margin-top: 1rem;
+    }
+    .mb-4 {
+      margin-bottom: 1rem;
+    }
+    .bg-blue {
+      background-color: #00aeef;
+    }
+    .text-white {
+      color: white;
+    }
+  </style>
+</head>
+<body>
+  <!-- Header -->
+  <header>
+    <div class="container">
+      <div class="logo">
+        <h2 style="color: #00aeef; font-size: 24px;">Debt Nation Help</h2>
+      </div>
+      <div class="top_call">
+        <h4><a href="tel:0800123456">0800 123 456</a></h4>
+        <span>Free from landlines and mobiles</span>
+      </div>
+      <div style="clear:both;"></div>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <section class="main_banner" style="background: linear-gradient(rgba(0, 174, 239, 0.8), rgba(0, 174, 239, 0.8)), url('https://images.unsplash.com/photo-1554224155-6726b3ff858f?ixlib=rb-1.2.1&auto=format&fit=crop&w=1000&q=80'); background-size: cover; background-position: center; min-height: 500px;">
+    <div class="banner_content">
+      <h1>Breathe Easier. Live Debt-Free.</h1>
+      <h5>One step closer to debt freedom</h5>
+      <ul>
+        <li><span>1</span> Answer a few simple questions</li>
+        <li><span>2</span> See your debt solution options</li>
+        <li><span>3</span> Get free expert advice</li>
+        <li><span>4</span> Start your journey to debt freedom</li>
+      </ul>
+      <button class="button" onclick="startProcess()">Start Now - It's Free</button>
+    </div>
+  </section>
+
+  <!-- Steps Section -->
+  <section class="step_section" id="steps-section" style="display: none;">
+    <div class="container">
+      <h2>Your Path to Debt Freedom</h2>
+      
+      <!-- Progress Bar -->
+      <div class="step_bar">
+        <ul class="fill_steps">
+          <li id="step1" class="active"></li>
+          <li id="step2"></li>
+          <li id="step3"></li>
+          <li id="step4"></li>
+        </ul>
+      </div>
+      
+      <!-- Step 1 -->
+      <div class="step_content active" data-id="0">
+        <h3>What type of debts do you have?</h3>
+        <ul>
+          <li><a href="#" onclick="selectOption(0, this)">Credit Cards</a></li>
+          <li><a href="#" onclick="selectOption(0, this)">Personal Loans</a></li>
+          <li><a href="#" onclick="selectOption(0, this)">Overdrafts</a></li>
+          <li><a href="#" onclick="selectOption(0, this)">Other Debts</a></li>
+        </ul>
+        <div class="nextstep">
+          <a href="#" onclick="nextStep()">Next Step</a>
+        </div>
+      </div>
+      
+      <!-- Step 2 -->
+      <div class="step_content" data-id="1">
+        <h3>How much do you owe in total?</h3>
+        <ul>
+          <li><a href="#" onclick="selectOption(1, this)">Under £5,000</a></li>
+          <li><a href="#" onclick="selectOption(1, this)">£5,000 - £10,000</a></li>
+          <li><a href="#" onclick="selectOption(1, this)">£10,000 - £20,000</a></li>
+          <li><a href="#" onclick="selectOption(1, this)">Over £20,000</a></li>
+        </ul>
+        <div class="nextstep">
+          <a href="#" onclick="nextStep()">Next Step</a>
+        </div>
+      </div>
+      
+      <!-- Step 3 -->
+      <div class="step_content" data-id="2">
+        <h3>What's your employment status?</h3>
+        <ul>
+          <li><a href="#" onclick="selectOption(2, this)">Employed Full-Time</a></li>
+          <li><a href="#" onclick="selectOption(2, this)">Employed Part-Time</a></li>
+          <li><a href="#" onclick="selectOption(2, this)">Self-Employed</a></li>
+          <li><a href="#" onclick="selectOption(2, this)">Not Working</a></li>
+        </ul>
+        <div class="nextstep">
+          <a href="#" onclick="nextStep()">Next Step</a>
+        </div>
+      </div>
+      
+      <!-- Step 4 -->
+      <div class="step_content" data-id="3">
+        <h3>Get Your Free Consultation</h3>
+        <div class="step_forms_box">
+          <form class="step_form">
+            <div class="form_filed">
+              <div class="input_box">
+                <input type="text" name="fullname" placeholder="Full Name" required>
+              </div>
+              <div class="input_box">
+                <input type="tel" name="mobile" placeholder="Mobile Number" required>
+              </div>
+              <div class="input_box">
+                <input type="email" name="email" placeholder="Email Address" required>
+              </div>
+              <div class="input_box">
+                <select name="calltime" required>
+                  <option value="">Best Time to Call</option>
+                  <option value="morning">Morning</option>
+                  <option value="afternoon">Afternoon</option>
+                  <option value="evening">Evening</option>
+                </select>
+              </div>
+            </div>
+            <div class="button_box">
+              <button type="submit" class="button">Get Free Consultation</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer>
+    <div class="container">
+      <div class="footer_info">
+        <p>For free, impartial debt advice, visit <a href="#">Money Helper</a>. We provide information and connect you to solutions.</p>
+        <div class="footer_menu">
+          <div class="menu-item"><a href="#">Privacy Policy</a></div>
+          <div class="menu-item"><a href="#">Terms of Use</a></div>
+          <div class="menu-item"><a href="#">Contact Us</a></div>
+        </div>
+        <p>© 2025 All rights reserved. We are not a debt management firm and do not offer IVAs, DMPs, or DROs directly. We connect you to FCA-authorized experts for tailored debt solutions.</p>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    let currentStep = 0;
+    const totalSteps = 4;
+    const stepData = {};
+
+    function startProcess() {
+      document.getElementById('steps-section').style.display = 'block';
+      document.querySelector('.main_banner').scrollIntoView({ behavior: 'smooth' });
+      currentStep = 0;
+      showStep(currentStep);
+    }
+
+    function showStep(step) {
+      const steps = document.querySelectorAll('.step_content');
+      steps.forEach((s, i) => {
+        s.classList.remove('active');
+        if (i === step) {
+          s.classList.add('active');
+        }
+      });
+      updateProgress(step);
+    }
+
+    function nextStep() {
+      if (currentStep < totalSteps - 1) {
+        currentStep++;
+        showStep(currentStep);
+      }
+    }
+
+    function selectOption(step, element) {
+      // Remove active class from all options in this step
+      const options = element.parentElement.parentElement.querySelectorAll('a');
+      options.forEach(opt => opt.parentElement.classList.remove('active'));
+      
+      // Add active class to selected option
+      element.parentElement.classList.add('active');
+      
+      // Store the selected value
+      stepData[`step${step}`] = element.textContent;
+    }
+
+    function updateProgress(step) {
+      const indicators = document.querySelectorAll('.fill_steps li');
+      indicators.forEach((ind, i) => {
+        ind.classList.remove('active', 'complete');
+        if (i <= step) {
+          ind.classList.add(i < step ? 'complete' : 'active');
+        }
+      });
+    }
+
+    // Form submission
+    document.querySelector('.step_form').addEventListener('submit', function(e) {
+      e.preventDefault();
+      alert('Thank you! Your information has been submitted. A debt advisor will contact you shortly.');
+      // In a real implementation, you would send the form data to a server here
+    });
+  </script>
+</body>
+</html>
