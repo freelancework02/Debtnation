@@ -1,91 +1,312 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Debt Nation Help</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    /* dotted divider on xl screens */
+    @media (min-width: 1024px){
+      .dotted-divider{
+        background-image: radial-gradient(currentColor 2px, transparent 2px);
+        background-size:8px 14px; background-repeat:repeat-y; width:4px
+      }
+    }
+  </style>
+  <script>
+    // --- Steps Modal (only the steps are in a popup; the page form stays inline) ---
+    function trapFocus(modal){
+      const focusable = modal.querySelectorAll('button,[href],input,select,textarea,[tabindex]:not([tabindex="-1"])');
+      if(!focusable.length) return ()=>{};
+      const first = focusable[0], last = focusable[focusable.length-1];
+      function loop(e){
+        if(e.key !== 'Tab') return;
+        if(e.shiftKey && document.activeElement === first){ e.preventDefault(); last.focus(); }
+        else if(!e.shiftKey && document.activeElement === last){ e.preventDefault(); first.focus(); }
+      }
+      modal.__trap = loop;
+      modal.addEventListener('keydown', loop);
+      first.focus();
+      return ()=> modal.removeEventListener('keydown', loop);
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const stepsOverlay = document.getElementById('steps-overlay');
+      const stepCards = Array.from(document.querySelectorAll('[data-step]'));
+      const dots = Array.from(document.querySelectorAll('[data-step-dot]'));
+      let current = 1;
+      let untrap = ()=>{};
+
+      function openSteps(){
+        current = 1;
+        updateSteps();
+        stepsOverlay.classList.remove('hidden');
+        document.body.classList.add('overflow-hidden');
+        untrap = trapFocus(stepsOverlay);
+      }
+      function closeSteps(){
+        stepsOverlay.classList.add('hidden');
+        document.body.classList.remove('overflow-hidden');
+        untrap(); untrap=()=>{};
+      }
+      function updateSteps(){
+        stepCards.forEach(s => s.classList.toggle('hidden', Number(s.dataset.step)!==current));
+        dots.forEach((d,i)=>{
+          const idx=i+1;
+          d.classList.toggle('bg-violet-600', idx<=current);
+          d.classList.toggle('text-white', idx<=current);
+          d.classList.toggle('bg-gray-200', idx>current);
+          d.classList.toggle('text-gray-600', idx>current);
+        });
+        const line = document.getElementById('progress-line');
+        const pct = ((current-1)/(dots.length-1))*100;
+        line.style.width = pct + '%';
+      }
+      function nextStep(){
+        if(current < stepCards.length){
+          current++; updateSteps();
+        } else {
+          // Finished steps: close modal and scroll to inline form
+          closeSteps();
+          const form = document.getElementById('consultation');
+          form.scrollIntoView({behavior:'smooth', block:'start'});
+        }
+      }
+
+      // Bind triggers: ONLY external CTAs open steps (not the inline form submit)
+      document.querySelectorAll('.step-trigger').forEach(el=>{
+        el.addEventListener('click', e => { e.preventDefault(); openSteps(); });
+      });
+      document.querySelectorAll('[data-next]').forEach(b=> b.addEventListener('click', nextStep));
+      document.getElementById('close-steps').addEventListener('click', closeSteps);
+
+      // Close on backdrop click
+      stepsOverlay.addEventListener('click', (e)=>{ if(e.target === stepsOverlay) closeSteps(); });
+
+      // ESC to close
+      document.addEventListener('keydown', (e)=>{
+        if(e.key === 'Escape' && !stepsOverlay.classList.contains('hidden')) closeSteps();
+      });
+
+      // expose for debugging
+      window.__openSteps = openSteps;
+    });
+  </script>
 </head>
-<body class="bg-gray-50 text-gray-800">
+<body class="bg-slate-50 text-slate-800">
   <!-- Header -->
-  <header class="flex justify-between items-center px-6 py-4 bg-gradient-to-r from-blue-600 to-indigo-700 text-white shadow">
-    <h1 class="text-xl font-bold">Debt Nation Help</h1>
-    <a href="#consultation" class="bg-white text-blue-700 font-semibold px-4 py-2 rounded-lg shadow hover:bg-gray-100 transition">Get Free Help</a>
+  <header class="sticky top-0 z-40 bg-white/90 backdrop-blur border-b border-slate-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between">
+      <div class="flex items-center gap-2">
+        <span class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-violet-600 text-white font-bold">DN</span>
+        <span class="text-lg font-semibold text-slate-900">Debt Nation <span class="text-amber-500">Help</span></span>
+      </div>
+      <!-- Opens steps modal -->
+      <a href="#" class="step-trigger inline-flex items-center gap-2 bg-violet-700 hover:bg-violet-800 text-white text-sm font-semibold px-4 py-2 rounded-xl shadow">Get A Free Help</a>
+    </div>
   </header>
 
-  <!-- Hero Section -->
-  <section class="grid md:grid-cols-2 gap-8 px-6 md:px-16 py-12 items-center">
-    <div>
-      <h2 class="text-4xl md:text-5xl font-bold text-blue-800 leading-tight mb-6">Breathe Easier. <br> Live Debt-Free.</h2>
-      <p class="text-lg mb-4">One step closer to debt freedom. Fill this form and begin your journey today.</p>
-      <ul class="space-y-3 text-gray-700">
-        <li class="flex items-center gap-2"><span class="text-green-500 font-bold">✔</span> We treat you as an individual</li>
-        <li class="flex items-center gap-2"><span class="text-green-500 font-bold">✔</span> Comprehensive, caring support</li>
-        <li class="flex items-center gap-2"><span class="text-green-500 font-bold">✔</span> Free, non-profit advice</li>
-        <li class="flex items-center gap-2"><span class="text-green-500 font-bold">✔</span> Helping people across the UK</li>
-      </ul>
-      <div class="flex items-center gap-2 mt-6 text-yellow-500 font-semibold">
-        ⭐⭐⭐⭐⭐ <span class="text-gray-600">4.9/5 (20,000+ reviews)</span>
-      </div>
-    </div>
-
-    <!-- Form -->
-    <div id="consultation" class="bg-white p-8 rounded-2xl shadow-lg border border-gray-100">
-      <h3 class="text-2xl font-bold text-gray-800 mb-4">Get Your Free Consultation</h3>
-      <form action="#" class="space-y-4">
-        <input type="text" placeholder="Full Name" class="w-full px-4 py-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600">
-        <input type="text" placeholder="Mobile Number" class="w-full px-4 py-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600">
-        <input type="email" placeholder="Email Address" class="w-full px-4 py-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600">
-        <select class="w-full px-4 py-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600">
-          <option value="">Select your debt amount</option>
-          <option value="under-5000">Under £5,000</option>
-          <option value="5000-10000">£5,000 - £10,000</option>
-          <option value="10000-20000">£10,000 - £20,000</option>
-          <option value="20000+">£20,000+</option>
-        </select>
-        <button class="w-full bg-gradient-to-r from-blue-600 to-indigo-700 text-white font-semibold py-3 rounded-lg shadow hover:opacity-90 transition">Get Free Consultation</button>
-      </form>
-      <p class="text-xs text-gray-500 mt-4">By submitting this form, you agree to our <a href="#" class="underline">Privacy Policy</a> and <a href="#" class="underline">Terms of Service</a>.</p>
-    </div>
-  </section>
-
-  <!-- Solutions -->
-  <section class="bg-gradient-to-r from-indigo-50 to-blue-50 py-12 px-6 md:px-16">
-    <h3 class="text-3xl font-bold text-center text-blue-800 mb-10">Debt Solutions We Offer</h3>
-    <div class="grid md:grid-cols-3 gap-8">
-      <div class="bg-white p-6 rounded-2xl shadow hover:shadow-lg transition">
-        <h4 class="text-xl font-semibold text-blue-700 mb-2">IVA</h4>
-        <p class="text-gray-600">A formal agreement to repay debts at an affordable rate, with the remainder written off after completion.</p>
-        <a href="#" class="text-blue-600 font-semibold mt-3 inline-block">Learn More →</a>
-      </div>
-      <div class="bg-white p-6 rounded-2xl shadow hover:shadow-lg transition">
-        <h4 class="text-xl font-semibold text-blue-700 mb-2">DMP Plan</h4>
-        <p class="text-gray-600">An informal agreement to repay debts in full at a rate you can afford, with potential interest freezes.</p>
-        <a href="#" class="text-blue-600 font-semibold mt-3 inline-block">Learn More →</a>
-      </div>
-      <div class="bg-white p-6 rounded-2xl shadow hover:shadow-lg transition">
-        <h4 class="text-xl font-semibold text-blue-700 mb-2">DRO</h4>
-        <p class="text-gray-600">A formal solution for those with low income and few assets, writing off debts after 12 months.</p>
-        <a href="#" class="text-blue-600 font-semibold mt-3 inline-block">Learn More →</a>
-      </div>
-    </div>
-  </section>
-
-  <!-- Footer -->
-  <footer class="bg-gray-900 text-gray-300 py-10 px-6 md:px-16">
-    <div class="grid md:grid-cols-2 gap-8 items-center">
+  <!-- Hero / Two-column (INLINE form stays here) -->
+  <section class="relative overflow-hidden bg-gradient-to-br from-violet-800 via-violet-700 to-fuchsia-700 text-white">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-12 lg:py-16 grid lg:grid-cols-[1fr_auto_1fr] items-start gap-10">
+      <!-- Left copy -->
       <div>
-        <h4 class="text-lg font-semibold text-white mb-2">Get in Touch</h4>
-        <p class="mb-4">Have questions? Reach out to our support team today.</p>
-        <a href="#" class="inline-block bg-blue-600 text-white px-5 py-2 rounded-lg shadow hover:bg-blue-700 transition">Contact Us</a>
+        <h1 class="text-4xl sm:text-5xl font-extrabold leading-tight">Breathe Easier<br />Live Debt-Free.</h1>
+        <p class="mt-3 text-violet-100 italic">"One Step Closer to Debt Freedom"</p>
+        <p class="mt-1 text-violet-100 font-semibold">"Fill This Form Become A Debt Freedom"</p>
+        <ul class="mt-6 space-y-3">
+          <li class="flex items-start gap-3"><span class="mt-1 w-2.5 h-2.5 rounded-full bg-amber-400"></span><span>We treat you as an individual</span></li>
+          <li class="flex items-start gap-3"><span class="mt-1 w-2.5 h-2.5 rounded-full bg-amber-400"></span><span>We give you comprehensive support</span></li>
+          <li class="flex items-start gap-3"><span class="mt-1 w-2.5 h-2.5 rounded-full bg-amber-400"></span><span>We are non-profit and our advice is free</span></li>
+          <li class="flex items-start gap-3"><span class="mt-1 w-2.5 h-2.5 rounded-full bg-amber-400"></span><span>We help people all across the UK</span></li>
+        </ul>
+        <div class="mt-6 flex items-center gap-3 text-amber-300">
+          <span class="text-xl">★★★★★</span>
+          <span class="text-violet-100">4.9 /5</span>
+          <span class="text-violet-200">20,000+ reviews</span>
+        </div>
+
+        <!-- Solution cards (trigger steps modal) -->
+        <div class="mt-10 grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div class="bg-white/10 backdrop-blur rounded-2xl p-5 border border-white/20">
+            <div class="text-sm font-semibold">IVA</div>
+            <p class="mt-2 text-violet-100 text-sm">A formal agreement to repay your debts at an affordable rate with the remainder written off after completion.</p>
+            <a href="#" class="step-trigger mt-3 inline-block text-amber-300 font-semibold">Learn More →</a>
+          </div>
+          <div class="bg-white/10 backdrop-blur rounded-2xl p-5 border border-white/20">
+            <div class="text-sm font-semibold">DM Plan</div>
+            <p class="mt-2 text-violet-100 text-sm">An informal agreement to repay your debts in full at a rate you can afford, with potential interest freezes.</p>
+            <a href="#" class="step-trigger mt-3 inline-block text-amber-300 font-semibold">Learn More →</a>
+          </div>
+          <div class="bg-white/10 backdrop-blur rounded-2xl p-5 border border-white/20 sm:col-span-2 lg:col-span-1">
+            <div class="text-sm font-semibold">DRO</div>
+            <p class="mt-2 text-violet-100 text-sm">A formal solution for those with low income and few assets, writing off debts after 12 months.</p>
+            <a href="#" class="step-trigger mt-3 inline-block text-amber-300 font-semibold">Learn More →</a>
+          </div>
+        </div>
       </div>
-      <div class="text-sm">
-        <p>For free, impartial debt advice, visit <a href="#" class="text-blue-400 underline">Money Helper</a>. We provide info and connect you to solutions.</p>
+
+      <!-- dotted divider on lg -->
+      <div class="hidden lg:flex justify-center"><span class="dotted-divider h-full text-amber-400"></span></div>
+
+      <!-- Right: INLINE consultation form (stays open, not a modal) -->
+      <div>
+        <h2 class="text-4xl font-extrabold leading-tight">Freedom From Debt<br />Starts Today.</h2>
+        <div id="consultation" class="mt-6 bg-white text-slate-800 rounded-2xl shadow-xl border border-slate-100 p-6 sm:p-7">
+          <div class="flex items-center justify-center w-12 h-12 rounded-full bg-amber-100 text-amber-600 mx-auto mb-2">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" viewBox="0 0 24 24" fill="currentColor"><path d="M12 12c2.21 0 4-1.79 4-4S14.21 4 12 4 8 5.79 8 8s1.79 4 4 4zm0 2c-3.33 0-8 1.67-8 5v1h16v-1c0-3.33-4.67-5-8-5z"/></svg>
+          </div>
+          <h3 class="text-center text-2xl font-bold">Get Your Free Consultation</h3>
+          <p class="text-center text-sm text-slate-500">Fill This Form Become a Debt Free</p>
+          <form action="#" class="mt-5 space-y-4">
+            <input type="text" placeholder="Full Name" class="w-full px-4 py-3 border rounded-xl focus:outline-none focus:ring-2 focus:ring-violet-600" />
+            <input type="text" placeholder="Mobile Number" class="w-full px-4 py-3 border rounded-xl focus:outline-none focus:ring-2 focus:ring-violet-600" />
+            <input type="email" placeholder="Email Address" class="w-full px-4 py-3 border rounded-xl focus:outline-none focus:ring-2 focus:ring-violet-600" />
+            <select class="w-full px-4 py-3 border rounded-xl focus:outline-none focus:ring-2 focus:ring-violet-600">
+              <option value="">Select your debt amount</option>
+              <option>Under £5,000</option>
+              <option>£5,000 - £10,000</option>
+              <option>£10,000 - £20,000</option>
+              <option>£20,000+</option>
+            </select>
+            <button type="submit" class="w-full bg-gradient-to-r from-amber-600 to-orange-600 text-white font-semibold py-3 rounded-xl shadow hover:brightness-110 transition">Get Your Free Consultation</button>
+          </form>
+          <p class="text-[11px] text-slate-500 mt-3 text-center">By submitting this form, you agree to our <a class="underline" href="#">Privacy Policy</a> and <a class="underline" href="#">Terms of Service</a>.</p>
+        </div>
       </div>
     </div>
-    <div class="border-t border-gray-700 mt-8 pt-4 text-xs text-gray-500">
-      <p>© 2025 All rights reserved. We are not a debt management firm and do not offer IVAs, DMPs, or DROs directly. We connect you to FCA-authorized experts for tailored debt solutions.</p>
+  </section>
+
+  <!-- MoneyHelper strip -->
+  <section class="bg-white py-6">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 flex flex-col md:flex-row items-center gap-4 md:gap-8 text-slate-700">
+      <div class="flex items-center gap-3">
+        <img src="https://upload.wikimedia.org/wikipedia/commons/4/4a/MoneyHelper_logo.svg" alt="MoneyHelper" class="h-8 w-auto"/>
+      </div>
+      <p class="text-center md:text-left">For free, impartial debt advice, visit <a href="#" class="text-violet-700 font-semibold underline">Money Helper</a>. We provide info and connect you to solutions.</p>
+    </div>
+  </section>
+
+  <!-- CTA strip -->
+  <section class="bg-gradient-to-r from-orange-500 to-amber-600 text-white">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-10 text-center">
+      <h3 class="text-2xl font-extrabold">Get in Touch with Us</h3>
+      <p class="mt-2 opacity-90">Have any questions? Reach out to our support team today.</p>
+      <p class="opacity-90">Reach out to our debt Experts Today</p>
+      <div class="mt-6">
+        <!-- Contact CTA opens the steps modal -->
+        <a href="#" class="step-trigger inline-flex items-center justify-center bg-white text-amber-700 font-semibold px-6 py-3 rounded-xl shadow hover:bg-amber-50">Contact Us →</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer smallprint -->
+  <footer class="bg-slate-900 text-slate-400 text-xs">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-6">
+      <p>© 2025 All rights reserved.</p>
+      <p class="mt-1">We are not a debt management firm and do not offer IVAs, DMPs, or DROs directly. We connect you to FCA-authorized experts for tailored debt solutions.</p>
     </div>
   </footer>
+
+  <!-- Steps Overlay (boxed cards in a modal) -->
+  <section id="steps-overlay" class="hidden fixed inset-0 z-50 bg-black/60 flex items-end sm:items-center justify-center p-0 sm:p-6">
+    <div class="w-full sm:max-w-3xl bg-white rounded-t-2xl sm:rounded-2xl shadow-2xl overflow-hidden">
+      <div class="px-5 sm:px-6 py-4 border-b flex items-center justify-between">
+        <h4 class="font-bold text-slate-800">Your Path to Debt Freedom</h4>
+        <button id="close-steps" class="rounded-lg px-2.5 py-1 text-slate-500 hover:bg-slate-100">✕</button>
+      </div>
+
+      <!-- Progress -->
+      <div class="px-6 pt-6">
+        <div class="relative">
+          <div class="absolute left-3 right-3 top-1/2 -translate-y-1/2 h-1 bg-slate-200 rounded"></div>
+          <div id="progress-line" class="absolute left-3 top-1/2 -translate-y-1/2 h-1 bg-violet-600 rounded" style="width:0%"></div>
+          <div class="relative z-10 flex items-center justify-between">
+            <div class="progress-step w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold bg-gray-200 text-gray-600" data-step-dot>1</div>
+            <div class="progress-step w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold bg-gray-200 text-gray-600" data-step-dot>2</div>
+            <div class="progress-step w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold bg-gray-200 text-gray-600" data-step-dot>3</div>
+            <div class="progress-step w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold bg-gray-200 text-gray-600" data-step-dot>4</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Boxed step content -->
+      <div class="px-6 py-8">
+        <!-- Step 1 -->
+        <div class="grid sm:grid-cols-2 gap-6" data-step="1">
+          <div class="col-span-2">
+            <h5 class="text-xl font-semibold text-slate-900 mb-2">Step 1</h5>
+            <p class="text-slate-600">Answer a few simple questions so we understand your situation.</p>
+          </div>
+          <div class="bg-slate-50 border rounded-2xl p-5">
+            <h6 class="font-semibold text-slate-800">About you</h6>
+            <p class="text-sm text-slate-600 mt-1">Basic details so we can tailor options.</p>
+          </div>
+          <div class="bg-slate-50 border rounded-2xl p-5">
+            <h6 class="font-semibold text-slate-800">Your debts</h6>
+            <p class="text-sm text-slate-600 mt-1">Type and rough amount you owe.</p>
+          </div>
+          <div class="col-span-2 mt-3">
+            <button data-next class="w-full sm:w-auto inline-flex items-center bg-violet-700 hover:bg-violet-800 text-white font-semibold px-5 py-3 rounded-xl">Next</button>
+          </div>
+        </div>
+
+        <!-- Step 2 -->
+        <div class="grid sm:grid-cols-2 gap-6 hidden" data-step="2">
+          <div class="col-span-2">
+            <h5 class="text-xl font-semibold text-slate-900 mb-2">Step 2</h5>
+            <p class="text-slate-600">We’ll show you tailored debt solutions you may qualify for.</p>
+          </div>
+          <div class="bg-slate-50 border rounded-2xl p-5">
+            <h6 class="font-semibold text-slate-800">IVA</h6>
+            <p class="text-sm text-slate-600 mt-1">Affordable payments; remaining debt may be written off at completion.</p>
+          </div>
+          <div class="bg-slate-50 border rounded-2xl p-5">
+            <h6 class="font-semibold text-slate-800">DMP</h6>
+            <p class="text-sm text-slate-600 mt-1">Informal plan to repay in full at a rate you can afford.</p>
+          </div>
+          <div class="bg-slate-50 border rounded-2xl p-5 sm:col-span-2">
+            <h6 class="font-semibold text-slate-800">DRO</h6>
+            <p class="text-sm text-slate-600 mt-1">For low income/few assets; debts may be written off after 12 months.</p>
+          </div>
+          <div class="col-span-2 mt-3">
+            <button data-next class="w-full sm:w-auto inline-flex items-center bg-violet-700 hover:bg-violet-800 text-white font-semibold px-5 py-3 rounded-xl">Next</button>
+          </div>
+        </div>
+
+        <!-- Step 3 -->
+        <div class="space-y-6 hidden" data-step="3">
+          <div>
+            <h5 class="text-xl font-semibold text-slate-900 mb-2">Step 3</h5>
+            <p class="text-slate-600">Get connected with FCA-authorized experts for advice.</p>
+          </div>
+          <div class="grid sm:grid-cols-3 gap-6">
+            <div class="bg-slate-50 border rounded-2xl p-5"><h6 class="font-semibold">One-to-one guidance</h6><p class="text-sm text-slate-600 mt-1">Talk to a specialist about your options.</p></div>
+            <div class="bg-slate-50 border rounded-2xl p-5"><h6 class="font-semibold">No pressure</h6><p class="text-sm text-slate-600 mt-1">You’re in control. We’re here to help.</p></div>
+            <div class="bg-slate-50 border rounded-2xl p-5"><h6 class="font-semibold">Confidential</h6><p class="text-sm text-slate-600 mt-1">Your details are handled with care.</p></div>
+          </div>
+          <div>
+            <button data-next class="w-full sm:w-auto inline-flex items-center bg-violet-700 hover:bg-violet-800 text-white font-semibold px-5 py-3 rounded-xl">Next</button>
+          </div>
+        </div>
+
+        <!-- Step 4 -->
+        <div class="space-y-6 hidden" data-step="4">
+          <div>
+            <h5 class="text-xl font-semibold text-slate-900 mb-2">Step 4</h5>
+            <p class="text-slate-600">Begin your journey to debt freedom with ongoing support.</p>
+          </div>
+          <div class="grid sm:grid-cols-2 gap-6">
+            <div class="bg-slate-50 border rounded-2xl p-5"><h6 class="font-semibold">Personalised plan</h6><p class="text-sm text-slate-600 mt-1">We’ll tailor the next steps to you.</p></div>
+            <div class="bg-slate-50 border rounded-2xl p-5"><h6 class="font-semibold">Ongoing help</h6><p class="text-sm text-slate-600 mt-1">We’ll be around if you need us.</p></div>
+          </div>
+          <div>
+            <button data-next class="w-full sm:w-auto inline-flex items-center bg-amber-600 hover:bg-amber-700 text-white font-semibold px-5 py-3 rounded-xl">Continue to Form</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
 </body>
 </html>
